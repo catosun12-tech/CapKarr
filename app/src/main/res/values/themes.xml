@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="capkarr_bg">#0E1116</color>
+    <color name="capkarr_accent">#22D3EE</color>
+    <style name="Theme.CapKarr" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/capkarr_bg</item>
+        <item name="android:statusBarColor">@color/capkarr_bg</item>
+        <item name="android:navigationBarColor">@color/capkarr_bg</item>
+    </style>
+</resources>

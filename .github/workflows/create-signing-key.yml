@@ -1,0 +1,42 @@
+name: Create signing key (run once)
+
+# Generates the key that signs every CapKarr release. All releases must share
+# one key, otherwise Android refuses to install an update over the old version.
+#
+# After it finishes:
+#   1. Open the run, download the "signing-key" artifact and unzip it.
+#   2. Settings > Secrets and variables > Actions > New repository secret:
+#        KEYSTORE_BASE64   = contents of keystore_base64.txt
+#        KEYSTORE_PASSWORD = contents of password.txt
+#   3. Delete the artifact from the run page, and keep a private backup of the files.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  create-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate keystore
+        run: |
+          mkdir out
+          PASS=$(openssl rand -base64 30 | tr -dc 'A-Za-z0-9' | head -c 32)
+          keytool -genkeypair -v \
+            -keystore out/capkarr.jks -storetype PKCS12 \
+            -alias capkarr -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=CapKarr, O=CapKarr"
+          base64 -w0 out/capkarr.jks > out/keystore_base64.txt
+          printf '%s' "$PASS" > out/password.txt
+          echo "::add-mask::$PASS"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signing-key
+          path: out/
+          retention-days: 1
